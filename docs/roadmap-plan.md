@@ -1,6 +1,6 @@
 # Roadmap: Polish, Modernization and Design System: Plan
 
-_Created 2026-09-30. Status: in progress (launch admin and §2 optional items done 2026-11-17; §3 done 2026-11-19, PRs #12–#13; decisions settled, see end). Covers what comes after `refactor-plan.md`, `seo-aeo-plan.md` and `frames-links-plan.md`, all shipped (PRs #1–#9). Counts in the audit sections are from `main` at 95b1378._
+_Created 2026-09-30. Status: in progress (launch admin and §2 optional items done 2026-11-17; §3 done 2026-11-19, PRs #12–#13; step 3 done up to publishing 2026-11-20, which is deferred: build first, publish later, decision 7; decisions settled, see end). Covers what comes after `refactor-plan.md`, `seo-aeo-plan.md` and `frames-links-plan.md`, all shipped (PRs #1–#9). Counts in the audit sections are from `main` at 95b1378._
 
 ## Goal
 
@@ -192,7 +192,7 @@ A standalone design system and component library with a docs site in the spirit 
 - `apps/docs`: the docs site, using the packages' built output through workspace links, rebuilt in watch mode during dev. It deploys as its own Vercel project, on a free `*.vercel.app` URL for now (its own domain later, maybe).
 - **Releases:** Changesets for versions and changelogs, published to npm from GitHub Actions. Semver, starting at `0.x` while the API settles; `1.0` when it's ready for other people.
 
-**The portfolio** installs `@flxra/tokens` and `@flxra/ui` from npm, maps its Tailwind theme to the tokens, and adopts new versions deliberately. That's the showcase claim, "this site is built from my library", and it makes the portfolio the first real consumer: anything awkward for it is awkward for everyone.
+**The portfolio** installs `@flxra/tokens` and `@flxra/ui` from npm (until Flxra goes public, from vendored tarballs; see decision 7), maps its Tailwind theme to the tokens, and adopts new versions deliberately. That's the showcase claim, "this site is built from my library", and it makes the portfolio the first real consumer: anything awkward for it is awkward for everyone.
 
 ### Tooling to decide during §6
 
@@ -213,8 +213,8 @@ A standalone design system and component library with a docs site in the spirit 
 
 1. **Launch admin (§1)** and the small fixes (§2). A day or two, independent PRs.
 2. **Modernization (§3)**, code-only, pixel-identical. One PR, or split UI primitives / case study / home.
-3. **Flxra repo setup:** a new `flxra` repo: Turborepo with `packages/tokens`, `packages/ui` and `apps/docs`; Changesets; publishing to npm from GitHub Actions; the docs on a Vercel URL. Ends with a first `0.0.x` release of each package, to prove the pipeline. The portfolio doesn't change. Needs an npm account and a `flxra` npm organization (the user creates them).
-4. **`@flxra/tokens` + aliases (§4):** in the Flxra repo, the colour primitives and semantic tokens as plain CSS variables, plus the spacing aliases, z-index, radius and motion tokens. Released as `0.1.0`. The portfolio installs it and maps its Tailwind config to it. Pixel-identical except the accidental one-offs, reviewed individually.
+3. **Flxra repo setup:** a new `flxra` repo: Turborepo with `packages/tokens`, `packages/ui` and `apps/docs`; Changesets; publishing to npm from GitHub Actions; the docs on a Vercel URL. ~~Ends with a first `0.0.x` release of each package, to prove the pipeline.~~ **Done 2026-11-20 up to the first publish, which is deferred (decision 7).** The portfolio doesn't change. The npm account and `flxra` org exist.
+4. **`@flxra/tokens` + aliases (§4):** in the Flxra repo, the colour primitives and semantic tokens as plain CSS variables, plus the spacing aliases, z-index, radius and motion tokens. Versioned internally as `0.2.0` (not published). The portfolio installs it as a vendored tarball and maps its Tailwind config to it. Plan: `flxra/docs/tokens-plan.md`. **Revised 2026-11-30:** starts with an evaluation phase (4a). Naming and tiers, solid vs opacity text colour (today's `text-secondary` is 4.49:1, `text-tertiary` 2.8:1 on light surfaces), and page-level fluid spacing vs component-level spacing (size variants plus container queries) are decided before building. Renames are pixel-identical; changes made on purpose are reviewed with screenshots.
 5. **Column grid (§5):** grid tokens in `@flxra/tokens`, applied in the portfolio. Visible changes, reviewed per section. One PR per area (home, case study, frames, nav/footer).
 6. **`@flxra/ui` in CSS Modules:** build the primitives (Button, Badge, Avatar, Tooltip, Dialog, Media, AnimatedIcon) in the Flxra repo and release them. The portfolio swaps each one in, one at a time. Pixel-identical except the approved Button 250 ms.
 7. **Flxra docs content:** foundations first, then components.
@@ -227,7 +227,7 @@ A standalone design system and component library with a docs site in the spirit 
 
 - `npm run lint`, `npm run typecheck`, `npm run build`.
 - Pixel diff against production at the usual scroll positions (home, one case study, a frame page, the dialog), at phone, tablet and desktop widths. §3, §4 and the Tailwind migration expect **zero** diff. §5 expects only the approved diffs.
-- **Flxra repo steps:** lint, typecheck and build across the workspace; a packed-tarball test (`npm pack`, installed into a scratch Next app) proving the exports, types, CSS and `"use client"` boundaries resolve for a real consumer before a release; `axe` and screenshots for the docs demos; and the published version installed in the portfolio, with the pixel diff, before a portfolio step depends on it.
+- **Flxra repo steps:** lint, typecheck and build across the workspace; a packed-tarball test (`npm pack`, installed into a scratch Next app) proving the exports, types, CSS and `"use client"` boundaries resolve for a real consumer before a release; `axe` and screenshots for the docs demos; and the new version installed in the portfolio (a vendored tarball until Flxra goes public), with the pixel diff, before a portfolio step depends on it.
 - The existing scroll/navigation behaviour tests still pass.
 
 ## Decisions
@@ -238,3 +238,4 @@ A standalone design system and component library with a docs site in the spirit 
 4. ~~Design system structure, name, URL?~~ **Decided 2026-11-17:** monorepo (option B) from the start; named **Flxra Design System**; packages `@flxra/*`; docs at `buhrduong.com/flxra`. **Revised 2026-11-19:** Flxra is its own repo (a monorepo inside), published to npm; the portfolio consumes it from npm. Docs on a free Vercel URL for now, possibly their own domain later, instead of `buhrduong.com/flxra`.
 5. ~~Docs tooling?~~ **Decided 2026-11-17: MDX only.**
 6. ~~Styling architecture?~~ **Decided 2026-11-17: hybrid.** Tokens as plain CSS variables, `@flxra/ui` in CSS Modules, portfolio keeps Tailwind mapped to the tokens. See the note under Goal.
+7. ~~Publish Flxra early or build it first?~~ **Decided 2026-11-30: build first, publish later.** No npm release until Flxra is a proven system, the internal-first route many company systems take (Fable reviewed both routes; either is sound). Meanwhile Flxra keeps versioning with Changesets without publishing, and the portfolio installs vendored tarballs (`vendor/flxra/*.tgz` via `file:`), which install exactly like registry packages and build on Vercel. A "go public" step (publish by hand, trusted publishing, the GitHub App, then switch the portfolio to `^x.y.z` ranges) is written up in `flxra/docs/setup-plan.md` → "Building before publishing". The release pipeline stays unproven until then.
